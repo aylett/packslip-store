@@ -178,7 +178,7 @@ build.
 - Kotlin throughout, `ktlint_official` style, 2-space indent, 100-column lines, no wildcard imports.
 - Java 17 bytecode.
 - Jetpack Compose with Material 3.
-- `minSdk` 34, `compileSdk` and `targetSdk` 37.
+- `minSdk` 34, `compileSdk` 37.1, `targetSdk` 37.
 - Apache 2.0; licence headers are enforced by Spotless.
 
 ## Licence

@@ -27,7 +27,10 @@ val testMinified = providers.gradleProperty("testMinified").isPresent
 
 android {
   namespace = "uk.aylett.packslip.store"
-  compileSdk = 37
+  // Compose needs the APIs that Android added in 37.1.
+  compileSdk {
+    version = release(37) { minorApiLevel = 1 }
+  }
 
   defaultConfig {
     applicationId = "uk.aylett.packslip.store"
