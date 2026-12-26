@@ -60,8 +60,10 @@ cannot get them, it carries on with the ones that it has.
 Removing a project stops its updates, but does not uninstall its app. Packslip Store always lists its
 own project, so that it can update itself, and that one cannot be removed.
 
-To tell whether an app is still installed, Packslip Store has permission to see which apps are on the
-device. It only asks about the ones that it installed.
+Packslip Store does not look at which apps are on your device. It takes what it installed to be there
+still, so if you uninstall one, remove its project too. Otherwise Android will ask you to confirm the
+next update, which would install the app again. To get it back before then, remove the project and add
+it again.
 
 ### Limits
 
