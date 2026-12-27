@@ -76,6 +76,7 @@ class TrackedProjectsTest {
             it.release.statement.version
               .toString()
         },
+        isPresent = { true },
         onApprovalNeeded = { approvals += it },
         onUpdateFailed = { _, reason -> failures += reason },
         correctCase = correctCase,

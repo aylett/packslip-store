@@ -84,6 +84,8 @@ class InstallTest {
         store = TrackedProjectStore(folder.root.resolve("projects")),
         scope = scope,
         installApk = installer::install,
+        // Some tests pretend to have installed an app. For the rest, we have to ask Android.
+        isPresent = { it == installed("1.0.0").packageName || application.isPresent(it) },
         onApprovalNeeded = {},
         onUpdateFailed = application.notifications::sayFailed,
         correctCase = { it },
@@ -242,27 +244,6 @@ class InstallTest {
       waitForInstall("1.1.0")
     }
     assertEquals(0, notificationManager.activeNotifications.size)
-  }
-
-  /** We do not look for what we installed, so only Android stops an update from bringing it back. */
-  @Test
-  fun asksBeforeBringingBackAnUninstalledApp() {
-    offer("1.0.0")
-    withAppOpen {
-      install()
-      answer("Install")
-      waitForInstall("1.0.0")
-    }
-    shell("pm uninstall $PLAIN")
-    offer("1.1.0")
-    runBlocking {
-      projects.updateAll().join()
-      now += Duration.ofDays(1)
-      projects.updateAll().join()
-      waitForNotification()
-      waitUntil { it.status is ReleaseStatus.Available }
-      assertEquals("", shell("pm list packages $PLAIN"))
-    }
   }
 
   @Test

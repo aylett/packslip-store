@@ -25,10 +25,7 @@ import uk.aylett.packslip.Version
 import java.io.File
 import java.io.FileNotFoundException
 
-/**
- * What we installed for a project. We take it to be there still, at the same version, as we do not
- * ask to see other apps.
- */
+/** What we installed for a project. It may since have been uninstalled. */
 data class InstalledApp(
   val packageName: String,
   val version: Version,

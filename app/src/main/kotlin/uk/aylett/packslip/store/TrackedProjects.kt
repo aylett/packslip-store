@@ -130,6 +130,7 @@ sealed interface ReleaseStatus {
  * @param findRelease finds the latest release that this device can use, given the last one accepted
  * @param findAmong finds the newest release that this device can use out of the versions given
  * @param installApk hands over an APK, after which [onInstalled] or [onNotInstalled] is called
+ * @param isPresent whether there is an app of this name on the device
  * @param onApprovalNeeded is called if an update has to wait because it deserves less trust
  * @param onUpdateFailed is told why an automatic update failed, unless that might pass by itself.
  *   This happens once for each problem, and not every day until it is solved.
@@ -140,6 +141,7 @@ class TrackedProjects(
   private val store: TrackedProjectStore,
   private val scope: CoroutineScope,
   private val installApk: (InstallRequest) -> Unit,
+  private val isPresent: (String) -> Boolean,
   private val onApprovalNeeded: (ProjectName) -> Unit,
   private val onUpdateFailed: (ProjectName, String) -> Unit,
   private val correctCase: (ProjectName) -> ProjectName,
@@ -303,8 +305,7 @@ class TrackedProjects(
     scope.launch {
       loading.join()
       // One at a time, as nobody is waiting.
-      val installed = state.value.filter { it.installed != null }
-      for (reference in installed.map(TrackedProject::reference)) {
+      for (reference in state.value.filter(::isInstalled).map(TrackedProject::reference)) {
         check(reference).join()
         val isWanted = find(reference)?.automaticUpdates == true
         val update = if (isWanted) findUpdate(reference) else null
@@ -397,6 +398,9 @@ class TrackedProjects(
       }
     }.join()
   }
+
+  private fun isInstalled(project: TrackedProject) =
+    project.installed != null && isPresent(project.installed.packageName)
 
   /**
    * The user must have seen what is available, as this approves any changes in it.
@@ -512,7 +516,11 @@ class TrackedProjects(
       val found = findRelease(project.reference, installed?.accepted, list, ::isUsable)
       // This includes older versions, which a project may go back to recommending. Android would
       // refuse to install one over a newer one.
-      if (installed != null && found.release.statement.version <= installed.version) {
+      if (
+        installed != null &&
+        found.release.statement.version <= installed.version &&
+        isPresent(installed.packageName)
+      ) {
         ReleaseStatus.UpToDate
       } else {
         statusOf(project, found.release, list, found.skippedRecommendation)
