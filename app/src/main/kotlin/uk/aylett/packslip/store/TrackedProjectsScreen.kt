@@ -41,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -74,8 +73,6 @@ fun TrackedProjectsScreen(
   onInstall: (ProjectReference) -> Unit,
   onRefresh: () -> Unit,
   onSetAutomaticUpdates: (ProjectReference, Boolean) -> Unit,
-  link: String? = null,
-  onLinkTaken: () -> Unit = {},
 ) {
   Scaffold { padding ->
     Column(
@@ -88,7 +85,7 @@ fun TrackedProjectsScreen(
           .padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      AddProject(projects, onAdd, link, onLinkTaken)
+      AddProject(onAdd)
       if (projects.isEmpty()) {
         Text(stringResource(R.string.nothing_tracked))
       } else {
@@ -119,37 +116,14 @@ fun TrackedProjectsScreen(
 }
 
 @Composable
-private fun AddProject(
-  projects: List<TrackedProject>,
-  onAdd: (ProjectReference) -> Unit,
-  link: String?,
-  onLinkTaken: () -> Unit,
-) {
+private fun AddProject(onAdd: (ProjectReference) -> Unit) {
   var text by rememberSaveable { mutableStateOf("") }
   var error by rememberSaveable { mutableStateOf<String?>(null) }
-  var isFromLink by rememberSaveable { mutableStateOf(false) }
-
-  LaunchedEffect(link) {
-    if (link != null) {
-      text = link
-      isFromLink = true
-      // Say now if it is wrong, rather than when the user tries to add it.
-      error =
-        try {
-          ProjectReference.parse(link)
-          null
-        } catch (e: InvalidReferenceException) {
-          e.message
-        }
-      onLinkTaken()
-    }
-  }
 
   fun submit() {
     try {
       onAdd(ProjectReference.parse(text))
       text = ""
-      isFromLink = false
     } catch (e: InvalidReferenceException) {
       error = e.message
     }
@@ -164,20 +138,10 @@ private fun AddProject(
       onValueChange = {
         text = it
         error = null
-        isFromLink = false
       },
       modifier = Modifier.weight(1f),
       label = { Text(stringResource(R.string.project)) },
-      supportingText = {
-        Text(
-          error
-            ?: if (isFromLink) {
-              aboutLink(ProjectReference.parse(text), projects)
-            } else {
-              stringResource(R.string.project_example)
-            },
-        )
-      },
+      supportingText = { Text(error ?: stringResource(R.string.project_example)) },
       isError = error != null,
       singleLine = true,
       keyboardOptions =
@@ -194,22 +158,6 @@ private fun AddProject(
       Text(stringResource(R.string.add))
     }
   }
-}
-
-/**
- * The field only has room for the start of a long name, so this repeats all of it for the user to
- * check.
- */
-@Composable
-private fun aboutLink(
-  reference: ProjectReference,
-  projects: List<TrackedProject>,
-): String {
-  val isTracked = projects.any { it.reference.project.isSameAs(reference.project) }
-  return stringResource(
-    if (isTracked) R.string.link_tracked else R.string.link_new,
-    reference.toString().removePrefix("packslip:"),
-  )
 }
 
 @Composable

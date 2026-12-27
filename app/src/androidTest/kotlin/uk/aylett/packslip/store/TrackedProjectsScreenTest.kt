@@ -15,10 +15,7 @@
  */
 package uk.aylett.packslip.store
 
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -48,7 +45,6 @@ class TrackedProjectsScreenTest {
   private val projects = mutableStateListOf<TrackedProject>()
   private val installs = mutableListOf<ProjectReference>()
   private var refreshes = 0
-  private var link by mutableStateOf<String?>(null)
 
   @Before
   fun showScreen() {
@@ -64,8 +60,6 @@ class TrackedProjectsScreenTest {
           val index = projects.indexOfFirst { it.reference == reference }
           projects[index] = projects[index].copy(automaticUpdates = enabled)
         },
-        link = link,
-        onLinkTaken = { link = null },
       )
     }
   }
@@ -126,34 +120,6 @@ class TrackedProjectsScreenTest {
     add("nonsense")
     compose.onNodeWithText("is not a project", substring = true).assertIsDisplayed()
     assertEquals(emptyList<TrackedProject>(), projects.toList())
-  }
-
-  @Test
-  fun fillsInALinkButLeavesAddingToTheUser() {
-    link = "packslip:owner/repo"
-    compose
-      .onNodeWithText("Tap Add to track github.com/owner/repo.", substring = true)
-      .assertIsDisplayed()
-    assertEquals(emptyList<TrackedProject>(), projects.toList())
-
-    compose.onNodeWithText("Add").performClick()
-    assertEquals(
-      listOf(ProjectReference.parse("owner/repo")),
-      projects.map(TrackedProject::reference),
-    )
-  }
-
-  @Test
-  fun saysThatALinkedProjectIsAlreadyTracked() {
-    projects += TrackedProject(reference)
-    link = "$reference@1.0.0"
-    compose.onNodeWithText("You already track this project", substring = true).assertIsDisplayed()
-  }
-
-  @Test
-  fun explainsWhatIsWrongWithALinkAtOnce() {
-    link = "packslip:nonsense"
-    compose.onNodeWithText("is not a project", substring = true).assertIsDisplayed()
   }
 
   @Test
