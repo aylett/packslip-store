@@ -33,9 +33,6 @@ A project need not be on GitHub. If it is on a domain of its own, such as `app.e
 as its name. The name does not say who should sign its releases, so the app shows you who did before
 you install the first one.
 
-A web page can link to `packslip:owner/repo`, in any of those forms. Tapping the link opens the app
-with the project filled in, and nothing happens until you tap "Add".
-
 ### Updates
 
 The app looks for updates about every six hours, when it is on an unmetered network. Android can make
